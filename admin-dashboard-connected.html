@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المشرف - منصة مستر محمد جابر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2ecc71; --primary-dark: #27ae60; --secondary: #3498db; --danger: #e74c3c; --warning: #f39c12; --dark: #2c3e50; --light: #ecf0f1; --sidebar-width: 280px; --header-height: 70px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: #f5f6fa; color: var(--dark); overflow-x: hidden; }
+        .sidebar { position: fixed; right: 0; top: 0; width: var(--sidebar-width); height: 100vh; background: linear-gradient(180deg, var(--dark) 0%, #1a252f 100%); color: white; z-index: 1000; transition: all 0.3s; overflow-y: auto; }
+        .sidebar-header { padding: 25px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .sidebar-header .subtitle { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 5px; }
+        .nav-menu { padding: 20px 0; }
+        .nav-item { padding: 15px 25px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 12px; border-right: 3px solid transparent; }
+        .nav-item:hover, .nav-item.active { background: rgba(46, 204, 113, 0.1); border-right-color: var(--primary); color: var(--primary); }
+        .nav-item i { font-size: 1.2rem; width: 24px; }
+        .main-content { margin-right: var(--sidebar-width); min-height: 100vh; transition: all 0.3s; }
+        .header { height: var(--header-height); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 100; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; }
+        .search-box { position: relative; }
+        .search-box input { padding: 10px 40px 10px 15px; border: 2px solid #e0e0e0; border-radius: 10px; width: 300px; font-size: 0.9rem; transition: all 0.3s; }
+        .search-box input:focus { outline: none; border-color: var(--primary); }
+        .search-box i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .notification-btn { position: relative; background: none; border: none; font-size: 1.3rem; color: var(--dark); cursor: pointer; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: var(--danger); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+        .user-info { text-align: right; }
+        .user-name { font-weight: 700; font-size: 0.95rem; }
+        .user-role { font-size: 0.8rem; color: #999; }
+        .content { padding: 30px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .section-title { font-size: 1.5rem; font-weight: 700; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-success { background: var(--primary-dark); color: white; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); transition: all 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 15px; }
+        .stat-icon.blue { background: rgba(52, 152, 219, 0.1); color: var(--secondary); }
+        .stat-icon.green { background: rgba(46, 204, 113, 0.1); color: var(--primary); }
+        .stat-icon.orange { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .stat-icon.red { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+        .stat-icon.purple { background: rgba(155, 89, 182, 0.1); color: #9b59b6; }
+        .stat-icon.teal { background: rgba(26, 188, 156, 0.1); color: #1abc9c; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--dark); margin-bottom: 5px; }
+        .stat-label { color: #999; font-size: 0.9rem; }
+        .stat-change { font-size: 0.85rem; margin-top: 10px; font-weight: 600; }
+        .stat-change.positive { color: var(--primary); }
+        .stat-change.negative { color: var(--danger); }
+        .data-table { width: 100%; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .table-header { padding: 20px 25px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .table-title { font-weight: 700; font-size: 1.1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 15px 25px; text-align: right; font-weight: 700; color: #666; font-size: 0.9rem; }
+        td { padding: 15px 25px; border-bottom: 1px solid #f5f5f5; }
+        tr:hover { background: #fafafa; }
+        tr:last-child td { border-bottom: none; }
+        .user-cell { display: flex; align-items: center; gap: 12px; }
+        .user-cell .avatar-placeholder { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+        .user-details h4 { font-weight: 700; font-size: 0.95rem; }
+        .user-details p { font-size: 0.85rem; color: #999; }
+        .badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .action-btns { display: flex; gap: 8px; }
+        .btn-icon { width: 35px; height: 35px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; background: #f0f0f0; color: #666; }
+        .btn-icon:hover { background: var(--primary); color: white; transform: scale(1.1); }
+        .btn-icon.danger:hover { background: var(--danger); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 20px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.3s; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal-header { padding: 25px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 1.3rem; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; transition: color 0.3s; }
+        .modal-close:hover { color: var(--danger); }
+        .modal-body { padding: 25px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; transition: all 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .modal-footer { padding: 20px 25px; border-top: 1px solid #f0f0f0; display: flex; justify-content: flex-end; gap: 10px; }
+        .login-modal .modal { max-width: 450px; }
+        .login-logo { text-align: center; margin-bottom: 30px; }
+        .login-logo h2 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; }
+        .login-logo p { color: #999; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .chart-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .chart-title { font-weight: 700; margin-bottom: 20px; font-size: 1.1rem; }
+        .activity-list { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .activity-item { display: flex; align-items: flex-start; gap: 15px; padding: 15px 0; border-bottom: 1px solid #f5f5f5; }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .activity-content h4 { font-weight: 600; margin-bottom: 5px; }
+        .activity-content p { color: #999; font-size: 0.9rem; }
+        .activity-time { font-size: 0.8rem; color: #bbb; margin-right: auto; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: none; justify-content: center; align-items: center; z-index: 99999; flex-direction: column; gap: 20px; }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #f0f0f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .alert { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 15px 30px; border-radius: 10px; font-weight: 600; z-index: 999999; animation: alertSlide 0.3s; display: none; }
+        .alert.active { display: block; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        @keyframes alertSlide { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+        .page-btn { padding: 8px 14px; border: 2px solid #e0e0e0; background: white; border-radius: 8px; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+        .page-btn:hover, .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        @media (max-width: 1024px) { .sidebar { transform: translateX(100%); } .sidebar.active { transform: translateX(0); } .main-content { margin-right: 0; } .menu-toggle { display: block; } .search-box input { width: 200px; } }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr; } .charts-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } .header { padding: 0 15px; } .content { padding: 15px; } }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>جاري التحميل...</p>
+    </div>
+    <div class="alert alert-success" id="alertBox"></div>
+
+    <div class="modal-overlay login-modal" id="loginModal">
+        <div class="modal">
+            <div class="modal-body" style="padding: 40px;">
+                <div class="login-logo">
+                    <h2>🎓 منصة مستر محمد جابر</h2>
+                    <p>تسجيل دخول المشرف</p>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>📧 البريد الإلكتروني</label>
+                        <input type="email" id="loginEmail" required placeholder="admin@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 كلمة المرور</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1.1rem;">دخول</button>
+                    <p id="loginError" style="color: var(--danger); text-align: center; margin-top: 15px; display: none;"></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">🎓 مستر محمد جابر</div>
+            <div class="subtitle">لوحة تحكم المشرف</div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" data-section="dashboard"><i class="fas fa-home"></i><span>الرئيسية</span></div>
+            <div class="nav-item" data-section="students"><i class="fas fa-users"></i><span>الطلاب</span></div>
+            <div class="nav-item" data-section="exams"><i class="fas fa-file-alt"></i><span>الامتحانات</span></div>
+            <div class="nav-item" data-section="homework"><i class="fas fa-book"></i><span>الواجبات</span></div>
+            <div class="nav-item" data-section="lectures"><i class="fas fa-video"></i><span>المحاضرات</span></div>
+            <div class="nav-item" data-section="payments"><i class="fas fa-credit-card"></i><span>المدفوعات</span></div>
+            <div class="nav-item" data-section="notifications"><i class="fab fa-whatsapp"></i><span>تنبيهات WhatsApp</span></div>
+            <div class="nav-item" data-section="settings"><i class="fas fa-cog"></i><span>الإعدادات</span></div>
+            <div class="nav-item" onclick="adminApp.logout()"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <div class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('active')"><i class="fas fa-bars"></i></div>
+                <div class="search-box">
+                    <input type="text" placeholder="بحث..." id="globalSearch">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn"><i class="fas fa-bell"></i><span class="notification-badge" id="notifCount">0</span></button>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="user-name" id="adminName">مشرف</div>
+                        <div class="user-role">مدير المنصة</div>
+                    </div>
+                    <div class="user-avatar" id="adminAvatar">م</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <section class="section active" id="dashboard">
+                <div class="section-header">
+                    <h1 class="section-title">📊 لوحة التحكم</h1>
+                    <button class="btn btn-primary" onclick="adminApp.refreshDashboard()"><i class="fas fa-sync-alt"></i> تحديث</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-value" id="totalStudents">0</div><div class="stat-label">إجمالي الطلاب</div><div class="stat-change positive">+12% هذا الشهر</div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-user-check"></i></div><div class="stat-value" id="activeStudents">0</div><div class="stat-label">طلاب نشطون</div><div class="stat-change positive">+8% هذا الشهر</div></div>
+                    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-file-alt"></i></div><div class="stat-value" id="totalExams">0</div><div class="stat-label">الامتحانات</div></div>
+                    <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-book"></i></div><div class="stat-value" id="totalHomework">0</div><div class="stat-label">الواجبات</div></div>
+                    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-video"></i></div><div class="stat-value" id="totalLectures">0</div><div class="stat-label">المحاضرات</div></div>
+                    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-money-bill-wave"></i></div><div class="stat-value" id="monthlyRevenue">0 ج.م</div><div class="stat-label">إيرادات الشهر</div><div class="stat-change positive">+15% هذا الشهر</div></div>
+                </div>
+                <div class="activity-list">
+                    <div class="section-header" style="margin-bottom: 20px;"><h3 class="table-title">🕐 النشاط الأخير</h3></div>
+                    <div id="activityFeed"></div>
+                </div>
+            </section>
+
+            <section class="section" id="students">
+                <div class="section-header">
+                    <h1 class="section-title">👥 إدارة الطلاب</h1>
+                    <button class="btn btn-primary" onclick="adminApp.showAddStudentModal()"><i class="fas fa-plus"></i> إضافة طالب</button>
+                </div>
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">قائمة الطلاب</h3>
+                        <div><select id="gradeFilter" onchange="adminApp.filterStudents()"><option value="">كل المراحل</option><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div>
+                    </div>
+                    <table><thead><tr><th>الطالب</th><th>المرحلة</th><th>الاشتراك</th><th>ولي الأمر</th><th>رقم ولي الأمر</th><th>إجراءات</th></tr></thead><tbody id="studentsTableBody"></tbody></table>
+                    <div class="pagination" id="studentsPagination"></div>
+                </div>
+            </section>
+
+            <section class="section" id="exams">
+                <div class="section-header">
+                    <h1 class="section-title">📝 إدارة الامتحانات</h1>
+                    <button class="btn btn-primary" onclick="adminApp.showAddExamModal()"><i class="fas fa-plus"></i> إنشاء امتحان</button>
+                </div>
+                <div class="data-table">
+                    <div class="table-header"><h3 class="table-title">قائمة الامتحانات</h3></div>
+                    <table><thead><tr><th>الامتحان</th><th>المرحلة</th><th>المدة</th><th>الدرجة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="examsTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section class="section" id="homework">
+                <div class="section-header">
+                    <h1 class="section-title">📚 إدارة الواجبات</h1>
+                    <button class="btn btn-primary" onclick="adminApp.showAddHomeworkModal()"><i class="fas fa-plus"></i> رفع واجب</button>
+                </div>
+                <div class="data-table">
+                    <div class="table-header"><h3 class="table-title">قائمة الواجبات</h3></div>
+                    <table><thead><tr><th>الواجب</th><th>المرحلة</th><th>تاريخ التسليم</th><th>التسليمات</th><th>إجراءات</th></tr></thead><tbody id="homeworkTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section class="section" id="lectures">
+                <div class="section-header">
+                    <h1 class="section-title">🎥 إدارة المحاضرات</h1>
+                    <button class="btn btn-primary" onclick="adminApp.showAddLectureModal()"><i class="fas fa-plus"></i> إضافة محاضرة</button>
+                </div>
+                <div class="data-table">
+                    <div class="table-header"><h3 class="table-title">قائمة المحاضرات</h3></div>
+                    <table><thead><tr><th>المحاضرة</th><th>المرحلة</th><th>النوع</th><th>المدة</th><th>إجراءات</th></tr></thead><tbody id="lecturesTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section class="section" id="payments">
+                <div class="section-header"><h1 class="section-title">💰 إدارة المدفوعات</h1></div>
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3 class="table-title">قائمة المدفوعات</h3>
+                        <div><select id="paymentFilter" onchange="adminApp.filterPayments()"><option value="">الكل</option><option value="pending">معلقة</option><option value="verified">مؤكدة</option><option value="rejected">مرفوضة</option></select></div>
+                    </div>
+                    <table><thead><tr><th>الطالب</th><th>المبلغ</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="paymentsTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section class="section" id="notifications">
+                <div class="section-header"><h1 class="section-title">📨 تنبيهات WhatsApp</h1></div>
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card"><div class="stat-icon green"><i class="fab fa-whatsapp"></i></div><div class="stat-value" id="sentMessages">0</div><div class="stat-label">رسائل مرسلة</div></div>
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clock"></i></div><div class="stat-value" id="pendingMessages">0</div><div class="stat-label">قيد الانتظار</div></div>
+                    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-times-circle"></i></div><div class="stat-value" id="failedMessages">0</div><div class="stat-label">فاشلة</div></div>
+                </div>
+                <div class="chart-card" style="margin-bottom: 30px;">
+                    <div class="chart-title">📤 إرسال رسالة مخصصة</div>
+                    <div class="form-group"><label>رقم ولي الأمر (WhatsApp)</label><input type="text" id="customPhone" placeholder="20100xxxxxxx+"></div>
+                    <div class="form-group"><label>الرسالة</label><textarea id="customMessage" rows="4" placeholder="اكتب رسالتك هنا..."></textarea></div>
+                    <button class="btn btn-success" onclick="adminApp.sendCustomMessage()"><i class="fab fa-whatsapp"></i> إرسال</button>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">📢 إرسال تنبيه جماعي</div>
+                    <div class="form-row">
+                        <div class="form-group"><label>المرحلة الدراسية</label><select id="bulkGrade"><option value="all">جميع المراحل</option><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div>
+                        <div class="form-group"><label>نوع التنبيه</label><select id="bulkType"><option value="general">عام</option><option value="exam">امتحان</option><option value="homework">واجب</option><option value="lecture">محاضرة</option></select></div>
+                    </div>
+                    <div class="form-group"><label>الرسالة</label><textarea id="bulkMessage" rows="4" placeholder="اكتب رسالتك هنا..."></textarea></div>
+                    <button class="btn btn-primary" onclick="adminApp.sendBulkNotification()"><i class="fas fa-paper-plane"></i> إرسال للجميع</button>
+                </div>
+            </section>
+
+            <section class="section" id="settings">
+                <div class="section-header"><h1 class="section-title">⚙️ الإعدادات</h1></div>
+                <div class="chart-card">
+                    <div class="chart-title">🔐 تغيير كلمة المرور</div>
+                    <form onsubmit="adminApp.changePassword(event)">
+                        <div class="form-group"><label>كلمة المرور الحالية</label><input type="password" id="currentPassword" required></div>
+                        <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="newPassword" required></div>
+                        <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="confirmPassword" required></div>
+                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="addStudentModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">👤 إضافة طالب جديد</h3><button class="modal-close" onclick="adminApp.closeModal('addStudentModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="addStudentForm" onsubmit="adminApp.addStudent(event)">
+                    <div class="form-row"><div class="form-group"><label>الاسم الكامل</label><input type="text" name="name" required></div><div class="form-group"><label>رقم الهاتف</label><input type="tel" name="phone" required></div></div>
+                    <div class="form-row"><div class="form-group"><label>المرحلة الدراسية</label><select name="grade" required><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div><div class="form-group"><label>كلمة المرور</label><input type="password" name="password" required></div></div>
+                    <div class="form-row"><div class="form-group"><label>اسم ولي الأمر</label><input type="text" name="parentName"></div><div class="form-group"><label>رقم ولي الأمر (WhatsApp)</label><input type="tel" name="parentPhone"></div></div>
+                    <div class="modal-footer"><button type="button" class="btn" onclick="adminApp.closeModal('addStudentModal')">إلغاء</button><button type="submit" class="btn btn-primary">حفظ</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addExamModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">📝 إنشاء امتحان جديد</h3><button class="modal-close" onclick="adminApp.closeModal('addExamModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="addExamForm" onsubmit="adminApp.addExam(event)">
+                    <div class="form-group"><label>عنوان الامتحان</label><input type="text" name="title" required></div>
+                    <div class="form-row"><div class="form-group"><label>المرحلة</label><select name="grade" required><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div><div class="form-group"><label>المدة (دقيقة)</label><input type="number" name="duration" value="60" required></div></div>
+                    <div class="form-row"><div class="form-group"><label>الدرجة الكلية</label><input type="number" name="totalScore" value="100" required></div><div class="form-group"><label>تاريخ الامتحان</label><input type="datetime-local" name="dueDate" required></div></div>
+                    <div class="modal-footer"><button type="button" class="btn" onclick="adminApp.closeModal('addExamModal')">إلغاء</button><button type="submit" class="btn btn-primary">إنشاء</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addHomeworkModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">📚 رفع واجب جديد</h3><button class="modal-close" onclick="adminApp.closeModal('addHomeworkModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="addHomeworkForm" onsubmit="adminApp.addHomework(event)">
+                    <div class="form-group"><label>عنوان الواجب</label><input type="text" name="title" required></div>
+                    <div class="form-group"><label>الوصف</label><textarea name="description" rows="3"></textarea></div>
+                    <div class="form-row"><div class="form-group"><label>المرحلة</label><select name="grade" required><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div><div class="form-group"><label>تاريخ التسليم</label><input type="datetime-local" name="dueDate" required></div></div>
+                    <div class="modal-footer"><button type="button" class="btn" onclick="adminApp.closeModal('addHomeworkModal')">إلغاء</button><button type="submit" class="btn btn-primary">رفع</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addLectureModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">🎥 إضافة محاضرة جديدة</h3><button class="modal-close" onclick="adminApp.closeModal('addLectureModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="addLectureForm" onsubmit="adminApp.addLecture(event)">
+                    <div class="form-group"><label>عنوان المحاضرة</label><input type="text" name="title" required></div>
+                    <div class="form-row"><div class="form-group"><label>المرحلة</label><select name="grade" required><option value="first_prep">أولى إعدادي</option><option value="second_prep">ثانية إعدادي</option><option value="third_prep">ثالثة إعدادي</option></select></div><div class="form-group"><label>نوع المحاضرة</label><select name="type" required><option value="video">فيديو</option><option value="pdf">PDF</option><option value="audio">صوت</option><option value="ppt">PowerPoint</option></select></div></div>
+                    <div class="form-row"><div class="form-group"><label>الرابط</label><input type="url" name="url" placeholder="رابط الفيديو أو الملف" required></div><div class="form-group"><label>المدة (دقيقة)</label><input type="number" name="duration" required></div></div>
+                    <div class="form-group"><label>الوصف</label><textarea name="description" rows="3"></textarea></div>
+                    <div class="modal-footer"><button type="button" class="btn" onclick="adminApp.closeModal('addLectureModal')">إلغاء</button><button type="submit" class="btn btn-primary">إضافة</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+const CONFIG = {
+    API_BASE_URL: 'http://localhost:5000/api',
+    TOKEN_KEY: 'admin_token',
+    ADMIN_DATA_KEY: 'admin_data',
+    ITEMS_PER_PAGE: 10,
+    REFRESH_INTERVAL: 30000
+};
+
+class AdminApp {
+    constructor() {
+        this.currentSection = 'dashboard';
+        this.currentPage = 1;
+        this.init();
+    }
+
+    init() {
+        if (!this.isLoggedIn()) {
+            this.showLoginModal();
+        } else {
+            this.loadAdminData();
+            this.loadDashboardData();
+            this.setupNavigation();
+            this.startAutoRefresh();
+        }
+        document.getElementById('loginForm').addEventListener('submit', (e) => this.login(e));
+    }
+
+    isLoggedIn() {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+        if (!token) return false;
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            return payload.exp * 1000 > Date.now();
+        } catch { return false; }
+    }
+
+    showLoginModal() { document.getElementById('loginModal').classList.add('active'); }
+
+    async login(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        this.showLoading(true);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+            if (response.ok && data.user?.role === 'admin') {
+                localStorage.setItem(CONFIG.TOKEN_KEY, data.token);
+                localStorage.setItem(CONFIG.ADMIN_DATA_KEY, JSON.stringify(data.user));
+                document.getElementById('loginModal').classList.remove('active');
+                this.showAlert('✅ تم تسجيل الدخول بنجاح', 'success');
+                this.loadAdminData();
+                this.loadDashboardData();
+                this.setupNavigation();
+                this.startAutoRefresh();
+            } else {
+                document.getElementById('loginError').textContent = data.message || 'بيانات الدخول غير صحيحة';
+                document.getElementById('loginError').style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('loginError').textContent = 'خطأ في الاتصال بالسيرفر';
+            document.getElementById('loginError').style.display = 'block';
+        } finally { this.showLoading(false); }
+    }
+
+    logout() {
+        localStorage.removeItem(CONFIG.TOKEN_KEY);
+        localStorage.removeItem(CONFIG.ADMIN_DATA_KEY);
+        window.location.reload();
+    }
+
+    loadAdminData() {
+        const adminData = JSON.parse(localStorage.getItem(CONFIG.ADMIN_DATA_KEY) || '{}');
+        document.getElementById('adminName').textContent = adminData.name || 'مشرف';
+        document.getElementById('adminAvatar').textContent = (adminData.name || 'م').charAt(0);
+    }
+
+    getAuthHeaders() {
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+    }
+
+    async loadDashboardData() {
+        this.showLoading(true);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/dashboard`, { headers: this.getAuthHeaders() });
+            if (!response.ok) throw new Error('فشل في تحميل البيانات');
+            const data = await response.json();
+            document.getElementById('totalStudents').textContent = data.totalStudents || 0;
+            document.getElementById('activeStudents').textContent = data.activeStudents || 0;
+            document.getElementById('totalExams').textContent = data.totalExams || 0;
+            document.getElementById('totalHomework').textContent = data.totalHomework || 0;
+            document.getElementById('totalLectures').textContent = data.totalLectures || 0;
+            document.getElementById('monthlyRevenue').textContent = `${data.monthlyRevenue || 0} ج.م`;
+            this.renderActivity(data.recentActivity || []);
+            document.getElementById('notifCount').textContent = data.notifications?.length || 0;
+        } catch (error) {
+            console.error('خطأ:', error);
+            this.showAlert('❌ فشل في تحميل بيانات لوحة التحكم', 'error');
+        } finally { this.showLoading(false); }
+    }
+
+    refreshDashboard() { this.loadDashboardData(); this.showAlert('🔄 تم تحديث البيانات', 'success'); }
+
+    renderActivity(activities) {
+        const container = document.getElementById('activityFeed');
+        if (!activities.length) { container.innerHTML = '<p style="text-align:center;color:#999;">لا يوجد نشاط حديث</p>'; return; }
+        container.innerHTML = activities.map(a => `
+            <div class="activity-item">
+                <div class="activity-icon" style="background:${this.getActivityColor(a.type)}20;color:${this.getActivityColor(a.type)};">${this.getActivityIcon(a.type)}</div>
+                <div class="activity-content"><h4>${a.title}</h4><p>${a.description}</p></div>
+                <span class="activity-time">${this.formatTime(a.createdAt)}</span>
+            </div>`).join('');
+    }
+
+    getActivityIcon(type) { const icons = { exam: '📝', homework: '📚', lecture: '🎥', payment: '💰', register: '👤', login: '🔐', notification: '📨' }; return icons[type] || '📌'; }
+    getActivityColor(type) { const colors = { exam: '#3498db', homework: '#f39c12', lecture: '#9b59b6', payment: '#2ecc71', register: '#1abc9c', login: '#34495e' }; return colors[type] || '#95a5a6'; }
+    formatTime(dateString) { if (!dateString) return '-'; const date = new Date(dateString); const now = new Date(); const diff = Math.floor((now - date) / 1000 / 60); if (diff < 1) return 'الآن'; if (diff < 60) return `منذ ${diff} دقيقة`; if (diff < 1440) return `منذ ${Math.floor(diff / 60)} ساعة`; return date.toLocaleDateString('ar-EG'); }
+
+    setupNavigation() {
+        document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+            item.addEventListener('click', () => {
+                const section = item.dataset.section;
+                this.switchSection(section);
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                if (section === 'students') this.loadStudents();
+                if (section === 'exams') this.loadExams();
+                if (section === 'homework') this.loadHomework();
+                if (section === 'lectures') this.loadLectures();
+                if (section === 'payments') this.loadPayments();
+            });
+        });
+    }
+
+    switchSection(section) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(section).classList.add('active');
+        this.currentSection = section;
+    }
+
+    async loadStudents(page = 1, filters = {}) {
+        this.showLoading(true);
+        try {
+            const queryParams = new URLSearchParams({ page, limit: CONFIG.ITEMS_PER_PAGE, ...filters });
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/students?${queryParams}`, { headers: this.getAuthHeaders() });
+            const data = await response.json();
+            this.renderStudentsTable(data.students || []);
+            this.renderPagination(data.totalPages || 1, page, 'students');
+        } catch (error) { console.error('خطأ:', error); }
+        finally { this.showLoading(false); }
+    }
+
+    renderStudentsTable(students) {
+        const tbody = document.getElementById('studentsTableBody');
+        if (!students.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا يوجد طلاب</td></tr>'; return; }
+        tbody.innerHTML = students.map(s => `
+            <tr>
+                <td><div class="user-cell"><div class="avatar-placeholder">${s.name?.charAt(0) || '?'}</div><div class="user-details"><h4>${s.name}</h4><p>${s.phone}</p></div></div></td>
+                <td>${this.getGradeText(s.grade)}</td>
+                <td><span class="badge badge-${s.subscription?.status === 'active' ? 'success' : 'warning'}">${s.subscription?.status === 'active' ? '✅ نشط' : '⏳ معلق'}</span></td>
+                <td>${s.parentName || '-'}</td>
+                <td dir="ltr">${s.parentPhone || '-'}</td>
+                <td><div class="action-btns"><button class="btn-icon" onclick="adminApp.viewStudent('${s._id}')" title="عرض">👁️</button><button class="btn-icon" onclick="adminApp.editStudent('${s._id}')" title="تعديل">✏️</button><button class="btn-icon danger" onclick="adminApp.deleteStudent('${s._id}')" title="حذف">🗑️</button></div></td>
+            </tr>`).join('');
+    }
+
+    getGradeText(grade) { const grades = { first_prep: 'أولى إعدادي', second_prep: 'ثانية إعدادي', third_prep: 'ثالثة إعدادي' }; return grades[grade] || grade; }
+
+    showAddStudentModal() { document.getElementById('addStudentModal').classList.add('active'); }
+    closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    async addStudent(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData);
+        this.showLoading(true);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify(data) });
+            if (response.ok) { this.showAlert('✅ تم إضافة الطالب بنجاح', 'success'); this.closeModal('addStudentModal'); event.target.reset(); this.loadStudents(); }
+            else { const error = await response.json(); this.showAlert(`❌ ${error.message}`, 'error'); }
+        } catch (error) { this.showAlert('❌ فشل في إضافة الطالب', 'error'); }
+        finally { this.showLoading(false); }
+    }
+
+    async deleteStudent(studentId) {
+        if (!confirm('⚠️ هل أنت متأكد من حذف هذا الطالب؟')) return;
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/students/${studentId}`, { method: 'DELETE', headers: this.getAuthHeaders() });
+            if (response.ok) { this.showAlert('✅ تم حذف الطالب بنجاح', 'success'); this.loadStudents(); }
+        } catch (error) { this.showAlert('❌ فشل في حذف الطالب', 'error'); }
+    }
+
+    filterStudents() { const grade = document.getElementById('gradeFilter').value; this.loadStudents(1, grade ? { grade } : {}); }
+
+    async loadExams() {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/exams`, { headers: this.getAuthHeaders() });
+            const exams = await response.json();
+            this.renderExamsTable(exams || []);
+        } catch (error) { console.error('خطأ:', error); }
+    }
+
+    renderExamsTable(exams) {
+        const tbody = document.getElementById('examsTableBody');
+        if (!exams.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا يوجد امتحانات</td></tr>'; return; }
+        tbody.innerHTML = exams.map(e => `
+            <tr>
+                <td><strong>${e.title}</strong></td>
+                <td>${this.getGradeText(e.grade)}</td>
+                <td>${e.duration} دقيقة</td>
+                <td>${e.totalScore} درجة</td>
+                <td><span class="badge badge-${e.status === 'published' ? 'success' : 'info'}">${e.status === 'published' ? '✅ منشور' : '📝 مسودة'}</span></td>
+                <td><div class="action-btns"><button class="btn-icon" title="نتائج">📊</button><button class="btn-icon" title="تعديل">✏️</button><button class="btn-icon danger" title="حذف">🗑️</button></div></td>
+            </tr>`).join('');
+    }
+
+    showAddExamModal() { document.getElementById('addExamModal').classList.add('active'); }
+
+    async addExam(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/exams`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify(data) });
+            if (response.ok) { this.showAlert('✅ تم إنشاء الامتحان بنجاح', 'success'); this.closeModal('addExamModal'); event.target.reset(); this.loadExams(); }
+        } catch (error) { this.showAlert('❌ فشل في إنشاء الامتحان', 'error'); }
+    }
+
+    async loadHomework() {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/homework`, { headers: this.getAuthHeaders() });
+            const homework = await response.json();
+            this.renderHomeworkTable(homework || []);
+        } catch (error) { console.error('خطأ:', error); }
+    }
+
+    renderHomeworkTable(homework) {
+        const tbody = document.getElementById('homeworkTableBody');
+        if (!homework.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">لا يوجد واجبات</td></tr>'; return; }
+        tbody.innerHTML = homework.map(h => `
+            <tr>
+                <td><strong>${h.title}</strong></td>
+                <td>${this.getGradeText(h.grade)}</td>
+                <td>${new Date(h.dueDate).toLocaleDateString('ar-EG')}</td>
+                <td>${h.submissions?.length || 0} تسليم</td>
+                <td><div class="action-btns"><button class="btn-icon" title="التسليمات">📂</button><button class="btn-icon" title="تصحيح">✅</button></div></td>
+            </tr>`).join('');
+    }
+
+    showAddHomeworkModal() { document.getElementById('addHomeworkModal').classList.add('active'); }
+
+    async addHomework(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/homework`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify(data) });
+            if (response.ok) { this.showAlert('✅ تم رفع الواجب بنجاح', 'success'); this.closeModal('addHomeworkModal'); event.target.reset(); this.loadHomework(); }
+        } catch (error) { this.showAlert('❌ فشل في رفع الواجب', 'error'); }
+    }
+
+    async loadLectures() {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/lectures`, { headers: this.getAuthHeaders() });
+            const lectures = await response.json();
+            this.renderLecturesTable(lectures || []);
+        } catch (error) { console.error('خطأ:', error); }
+    }
+
+    renderLecturesTable(lectures) {
+        const tbody = document.getElementById('lecturesTableBody');
+        if (!lectures.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">لا يوجد محاضرات</td></tr>'; return; }
+        tbody.innerHTML = lectures.map(l => `
+            <tr>
+                <td><strong>${l.title}</strong></td>
+                <td>${this.getGradeText(l.grade)}</td>
+                <td><span class="badge badge-info">${l.type}</span></td>
+                <td>${l.duration} دقيقة</td>
+                <td><div class="action-btns"><button class="btn-icon" title="عرض">▶️</button><button class="btn-icon" title="تعديل">✏️</button></div></td>
+            </tr>`).join('');
+    }
+
+    showAddLectureModal() { document.getElementById('addLectureModal').classList.add('active'); }
+
+    async addLecture(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const data = Object.fromEntries(formData);
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/lectures`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify(data) });
+            if (response.ok) { this.showAlert('✅ تم إضافة المحاضرة بنجاح', 'success'); this.closeModal('addLectureModal'); event.target.reset(); this.loadLectures(); }
+        } catch (error) { this.showAlert('❌ فشل في إضافة المحاضرة', 'error'); }
+    }
+
+    async loadPayments() {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/payments`, { headers: this.getAuthHeaders() });
+            const payments = await response.json();
+            this.renderPaymentsTable(payments || []);
+        } catch (error) { console.error('خطأ:', error); }
+    }
+
+    renderPaymentsTable(payments) {
+        const tbody = document.getElementById('paymentsTableBody');
+        if (!payments.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا يوجد مدفوعات</td></tr>'; return; }
+        tbody.innerHTML = payments.map(p => `
+            <tr>
+                <td>${p.studentName || 'غير معروف'}</td>
+                <td>${p.amount} ج.م</td>
+                <td><span class="badge badge-info">${p.type}</span></td>
+                <td><span class="badge badge-${p.status === 'verified' ? 'success' : p.status === 'pending' ? 'warning' : 'danger'}">${p.status === 'verified' ? '✅ مؤكد' : p.status === 'pending' ? '⏳ معلق' : '❌ مرفوض'}</span></td>
+                <td>${new Date(p.createdAt).toLocaleDateString('ar-EG')}</td>
+                <td>${p.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="adminApp.verifyPayment('${p._id}')">✅ تأكيد</button><button class="btn btn-danger btn-sm" onclick="adminApp.rejectPayment('${p._id}')">❌ رفض</button>` : '-'}</td>
+            </tr>`).join('');
+    }
+
+    async verifyPayment(paymentId) {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/payments/verify`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify({ paymentId, status: 'verified' }) });
+            if (response.ok) { this.showAlert('✅ تم تأكيد الدفع', 'success'); this.loadPayments(); }
+        } catch (error) { this.showAlert('❌ فشل في تأكيد الدفع', 'error'); }
+    }
+
+    async rejectPayment(paymentId) {
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/payments/verify`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify({ paymentId, status: 'rejected' }) });
+            if (response.ok) { this.showAlert('❌ تم رفض الدفع', 'success'); this.loadPayments(); }
+        } catch (error) { this.showAlert('❌ فشل في رفض الدفع', 'error'); }
+    }
+
+    filterPayments() { const status = document.getElementById('paymentFilter').value; this.loadPayments(1, status ? { status } : {}); }
+
+    async sendCustomMessage() {
+        const phone = document.getElementById('customPhone').value;
+        const message = document.getElementById('customMessage').value;
+        if (!phone || !message) { this.showAlert('❌ الرجاء ملء جميع الحقول', 'error'); return; }
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/notifications/whatsapp/send`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify({ to: phone, message }) });
+            if (response.ok) { this.showAlert('✅ تم إرسال الرسالة', 'success'); document.getElementById('customPhone').value = ''; document.getElementById('customMessage').value = ''; }
+        } catch (error) { this.showAlert('❌ فشل في إرسال الرسالة', 'error'); }
+    }
+
+    async sendBulkNotification() {
+        const grade = document.getElementById('bulkGrade').value;
+        const type = document.getElementById('bulkType').value;
+        const message = document.getElementById('bulkMessage').value;
+        if (!message) { this.showAlert('❌ الرجاء كتابة الرسالة', 'error'); return; }
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/notifications/whatsapp/bulk`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify({ grade, type, message }) });
+            const result = await response.json();
+            this.showAlert(`✅ تم الإرسال: ${result.sent} رسالة | ❌ فشل: ${result.failed}`, 'success');
+            document.getElementById('bulkMessage').value = '';
+        } catch (error) { this.showAlert('❌ فشل في الإرسال الجماعي', 'error'); }
+    }
+
+    async changePassword(event) {
+        event.preventDefault();
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        if (newPassword !== confirmPassword) { this.showAlert('❌ كلمات المرور غير متطابقة', 'error'); return; }
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/admin/change-password`, { method: 'POST', headers: this.getAuthHeaders(), body: JSON.stringify({ currentPassword, newPassword }) });
+            if (response.ok) { this.showAlert('✅ تم تغيير كلمة المرور بنجاح', 'success'); event.target.reset(); }
+            else { this.showAlert('❌ كلمة المرور الحالية غير صحيحة', 'error'); }
+        } catch (error) { this.showAlert('❌ فشل في تغيير كلمة المرور', 'error'); }
+    }
+
+    renderPagination(totalPages, currentPage, type) {
+        const container = document.getElementById(`${type}Pagination`);
+        if (!container) return;
+        let html = '';
+        for (let i = 1; i <= totalPages; i++) { html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="adminApp.load${type.charAt(0).toUpperCase() + type.slice(1)}(${i})">${i}</button>`; }
+        container.innerHTML = html;
+    }
+
+    showLoading(show) { document.getElementById('loadingOverlay').classList.toggle('active', show); }
+
+    showAlert(message, type = 'success') {
+        const alert = document.getElementById('alertBox');
+        alert.textContent = message;
+        alert.className = `alert alert-${type} active`;
+        setTimeout(() => alert.classList.remove('active'), 3000);
+    }
+
+    startAutoRefresh() {
+        setInterval(() => { if (this.currentSection === 'dashboard') this.loadDashboardData(); }, CONFIG.REFRESH_INTERVAL);
+    }
+}
+
+const adminApp = new AdminApp();
+</script>
+</body>
+</html>
